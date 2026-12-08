@@ -493,6 +493,12 @@ window.FM_DATA = {"clubs":[{"id":"real-madrid","en":"Real Madrid","ar":"ريال
     };
   }
 
+  /* ---- قوة الفريق الإجمالية (هجوم/وسط/دفاع) ---- */
+  const W_ATT = 0.38, W_MID = 0.27, W_DEF = 0.35;
+  function strength(u) { return W_ATT * u.att + W_MID * u.mid + W_DEF * u.def; }
+  // معاملات المحرك: الفارق في التقييم يتحول لفرق أهداف
+  const XG_BASE = 1.15, XG_K = 8.5, HOME_RATING = 1.8;
+
   /* ---- اختيار التشكيل تلقائياً ---- */
   function autoLineup(state, clubId, formationKey) {
     const f = FORMATIONS[formationKey || state.formation] || FORMATIONS['4-3-3'];
@@ -610,9 +616,9 @@ window.FM_DATA = {"clubs":[{"id":"real-madrid","en":"Real Madrid","ar":"ريال
   function simulateMatch(state, home, away, withText) {
     const H = units(home.players, FORMATIONS[home.formation], home.tactics, home.cohesion);
     const A = units(away.players, FORMATIONS[away.formation], away.tactics, away.cohesion);
-    const hAdv = 1.07;
-    let xgH = clamp(1.05 * Math.exp((H.att - A.def) / 13) * hAdv, 0.3, 4.2);
-    let xgA = clamp(0.97 * Math.exp((A.att - H.def) / 13), 0.25, 4.2);
+    const gap = (strength(H) + HOME_RATING) - strength(A);
+    let xgH = clamp(XG_BASE * Math.exp(gap / XG_K), 0.22, 4.5);
+    let xgA = clamp(XG_BASE * Math.exp(-gap / XG_K), 0.18, 4.5);
     const possH = clamp(50 + (H.mid - A.mid) * 0.85, 30, 70);
 
     const ratings = {}, cards = {}, goalsFor = {}, assists = {};
@@ -749,6 +755,27 @@ window.FM_DATA = {"clubs":[{"id":"real-madrid","en":"Real Madrid","ar":"ريال
   }
 
   /* ---- تجهيز فريق ---- */
+  /* ---- خطة ثابتة لكل نادي (أفضل تشكيل وتكتيك حسب لاعبيه) ---- */
+  const AI_FORMS = ['4-3-3', '4-2-3-1', '4-4-2', '3-5-2'];
+  function aiSetup(state, clubId) {
+    if (!state.aiSetup) state.aiSetup = {};
+    if (state.aiSetup[clubId]) return state.aiSetup[clubId];
+    let best = null;
+    AI_FORMS.forEach(f => {
+      const ids = autoLineup(state, clubId, f);
+      const players = ids.map(id => state.players.find(p => p.id === id)).filter(Boolean);
+      if (players.length < 11) return;
+      const u = units(players, FORMATIONS[f], { style: 'bal', press: 'mid' }, 55);
+      const v = strength(u);
+      if (!best || v > best.v) best = { v, formation: f, att: u.att, def: u.def, mid: u.mid };
+    });
+    if (!best) best = { formation: '4-3-3', att: 80, def: 80, mid: 80 };
+    const style = best.att > best.def + 1.5 ? 'off' : best.def > best.att + 1.5 ? 'def' : 'bal';
+    const press = best.mid > 88 ? 'high' : best.mid < 84 ? 'low' : 'mid';
+    state.aiSetup[clubId] = { formation: best.formation, style, press };
+    return state.aiSetup[clubId];
+  }
+
   function teamFor(state, clubId, isUser) {
     if (isUser) {
       const lineup = state.lineup.map(id => state.players.find(p => p.id === id)).filter(Boolean);
@@ -757,15 +784,13 @@ window.FM_DATA = {"clubs":[{"id":"real-madrid","en":"Real Madrid","ar":"ريال
         tactics: state.tactics, cohesion: state.cohesion, bench: state.bench.slice()
       };
     }
-    const f = pick(['4-3-3', '4-2-3-1', '4-4-2', '3-5-2']);
-    const lineupIds = autoLineup(state, clubId, f);
+    const setup = aiSetup(state, clubId);
+    const lineupIds = autoLineup(state, clubId, setup.formation);
     const lineup = lineupIds.map(id => state.players.find(p => p.id === id)).filter(Boolean);
     const bench = benchOf(state, clubId, lineupIds);
-    const st = pick(['def', 'bal', 'bal', 'off']);
-    const pr = pick(['low', 'mid', 'mid', 'high']);
     return {
-      clubId, name: CLUBS[clubId].ar, players: lineup, formation: f,
-      tactics: { style: st, press: pr }, cohesion: 55, bench
+      clubId, name: CLUBS[clubId].ar, players: lineup, formation: setup.formation,
+      tactics: { style: setup.style, press: setup.press }, cohesion: 55, bench
     };
   }
 
@@ -1138,9 +1163,9 @@ window.FM_DATA = {"clubs":[{"id":"real-madrid","en":"Real Madrid","ar":"ريال
   window.FM = {
     CLUBS, CLUBS_ARR: D.clubs, PLAYERS, CLUB_IDS, FORMATIONS, TACTIC_STYLE, TACTIC_PRESS,
     ATTR_AR, ATTR_AR_GK, ovr, attrLabel, fitScore, clamp, rnd, pick,
-    units, autoLineup, benchOf, newCareer, currentFixture, buildUserMatch, finishUserMatch,
+    units, strength, autoLineup, benchOf, newCareer, currentFixture, buildUserMatch, finishUserMatch,
     advanceWeek, applyTraining, sortedTable, endSeason, nextSeason, seasonLabel,
-    buy, sell, buyPrice, sellPrice, canBuy, acceptOffer, makeOffers, save, load, clearSave, simulateMatch, teamFor,
+    buy, sell, buyPrice, sellPrice, canBuy, acceptOffer, makeOffers, save, load, clearSave, simulateMatch, teamFor, applyResult,
     EXP_TARGET
   };
 })();
@@ -1912,4 +1937,4 @@ window.FM_DATA = {"clubs":[{"id":"real-madrid","en":"Real Madrid","ar":"ريال
 
 </script>
 </body>
-      </html>
+  </html>
