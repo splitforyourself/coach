@@ -351,6 +351,11 @@ h1,h2,h3{margin:0}
 .tro-ic svg{width:46px;height:46px}
 .sacked .tro-ic{color:var(--red)}
 .banner.red{background:linear-gradient(90deg,rgba(255,90,106,.2),rgba(255,90,106,.06));border-color:rgba(255,90,106,.35);color:#ffc3c8}
+.feed{justify-content:flex-end}
+.ev{animation:none}
+.ev.new{animation:pop .3s ease}
+.slot{width:74px}
+.slot-name{max-width:70px;font-size:8.5px}
 
 </style>
 </head>
@@ -393,14 +398,14 @@ window.FM_DATA = {"clubs":[{"id":"real-madrid","en":"Real Madrid","ar":"ريال
   /* ---- الخطط ---- */
   const FORMATIONS = {
     '4-3-3': [
-      { r: 'GK', x: 50, y: 7, t: 'GK' },
+      { r: 'GK', x: 50, y: 11, t: 'GK' },
       { r: 'DF', x: 12, y: 24, t: 'LB' }, { r: 'DF', x: 37, y: 19, t: 'CB' },
       { r: 'DF', x: 63, y: 19, t: 'CB' }, { r: 'DF', x: 88, y: 24, t: 'RB' },
       { r: 'MF', x: 28, y: 46, t: 'CM' }, { r: 'MF', x: 50, y: 40, t: 'CM' }, { r: 'MF', x: 72, y: 46, t: 'CM' },
       { r: 'FW', x: 16, y: 72, t: 'LW' }, { r: 'FW', x: 50, y: 80, t: 'ST' }, { r: 'FW', x: 84, y: 72, t: 'RW' }
     ],
     '4-2-3-1': [
-      { r: 'GK', x: 50, y: 7, t: 'GK' },
+      { r: 'GK', x: 50, y: 11, t: 'GK' },
       { r: 'DF', x: 12, y: 24, t: 'LB' }, { r: 'DF', x: 37, y: 19, t: 'CB' },
       { r: 'DF', x: 63, y: 19, t: 'CB' }, { r: 'DF', x: 88, y: 24, t: 'RB' },
       { r: 'MF', x: 35, y: 40, t: 'DM' }, { r: 'MF', x: 65, y: 40, t: 'DM' },
@@ -408,7 +413,7 @@ window.FM_DATA = {"clubs":[{"id":"real-madrid","en":"Real Madrid","ar":"ريال
       { r: 'FW', x: 50, y: 82, t: 'ST' }
     ],
     '4-4-2': [
-      { r: 'GK', x: 50, y: 7, t: 'GK' },
+      { r: 'GK', x: 50, y: 11, t: 'GK' },
       { r: 'DF', x: 12, y: 24, t: 'LB' }, { r: 'DF', x: 37, y: 19, t: 'CB' },
       { r: 'DF', x: 63, y: 19, t: 'CB' }, { r: 'DF', x: 88, y: 24, t: 'RB' },
       { r: 'MF', x: 12, y: 50, t: 'LM' }, { r: 'MF', x: 38, y: 46, t: 'CM' },
@@ -416,14 +421,14 @@ window.FM_DATA = {"clubs":[{"id":"real-madrid","en":"Real Madrid","ar":"ريال
       { r: 'FW', x: 38, y: 78, t: 'ST' }, { r: 'FW', x: 62, y: 78, t: 'ST' }
     ],
     '3-5-2': [
-      { r: 'GK', x: 50, y: 7, t: 'GK' },
+      { r: 'GK', x: 50, y: 11, t: 'GK' },
       { r: 'DF', x: 25, y: 20, t: 'CB' }, { r: 'DF', x: 50, y: 18, t: 'CB' }, { r: 'DF', x: 75, y: 20, t: 'CB' },
       { r: 'MF', x: 10, y: 46, t: 'LWB' }, { r: 'MF', x: 33, y: 42, t: 'CM' },
       { r: 'MF', x: 50, y: 38, t: 'CM' }, { r: 'MF', x: 67, y: 42, t: 'CM' }, { r: 'MF', x: 90, y: 46, t: 'RWB' },
       { r: 'FW', x: 38, y: 78, t: 'ST' }, { r: 'FW', x: 62, y: 78, t: 'ST' }
     ],
     '5-3-2': [
-      { r: 'GK', x: 50, y: 7, t: 'GK' },
+      { r: 'GK', x: 50, y: 11, t: 'GK' },
       { r: 'DF', x: 8, y: 26, t: 'LB' }, { r: 'DF', x: 29, y: 18, t: 'CB' }, { r: 'DF', x: 50, y: 16, t: 'CB' },
       { r: 'DF', x: 71, y: 18, t: 'CB' }, { r: 'DF', x: 92, y: 26, t: 'RB' },
       { r: 'MF', x: 28, y: 46, t: 'CM' }, { r: 'MF', x: 50, y: 42, t: 'CM' }, { r: 'MF', x: 72, y: 46, t: 'CM' },
@@ -565,10 +570,10 @@ window.FM_DATA = {"clubs":[{"id":"real-madrid","en":"Real Madrid","ar":"ريال
 
   /* ---- نصوص التعليق ---- */
   const GOAL_LINES = [
-    'جوووول! {p} يسجل لـ{t} في الدقيقة {m}!',
-    'هدف! {p} يضعها في الشباك بعد هجمة منظمة لـ{t}.',
+    'جوووول! {p} يسجل في الدقيقة {m}!',
+    'هدف! {p} يضعها في الشباك بعد هجمة منظمة.',
     '{p} يسجل! تسديدة قوية مافيش كلام عليها.',
-    'جووول لـ{t}! {p} يخلص الهجمة بلمسة ذكية.',
+    'جووول! {p} يخلص الهجمة بلمسة ذكية.',
     'هدف رائع! {p} يراوغ المدافع ويضعها في الزاوية البعيدة.',
     '{p} يسجل برأسية قوية! الحارس ما قدرش يعمل حاجة.'
   ];
@@ -580,9 +585,9 @@ window.FM_DATA = {"clubs":[{"id":"real-madrid","en":"Real Madrid","ar":"ريال
   const SHOT_LINES = [
     '{p} يسدد بقوة لكن الكرة تمر بجانب القائم.',
     '{p} يطلق تسديدة من خارج المنطقة، الكرة فوق العارضة.',
-    'فرصة لـ{t}! {p} يسدد والحارس يبعدها بصعوبة.',
+    'فرصة! {p} يسدد والحارس يبعدها بصعوبة.',
     '{p} يتوغل ويسدد، الدفاع يشتت الكرة.',
-    'ركنية لـ{t}، {p} يقابلها برأسه والكرة خارج.'
+    'ركنية، {p} يقابلها برأسه والكرة خارج.'
   ];
   const SAVE_LINES = [
     'تصدي رائع من {gk}!',
@@ -606,8 +611,8 @@ window.FM_DATA = {"clubs":[{"id":"real-madrid","en":"Real Madrid","ar":"ريال
     const H = units(home.players, FORMATIONS[home.formation], home.tactics, home.cohesion);
     const A = units(away.players, FORMATIONS[away.formation], away.tactics, away.cohesion);
     const hAdv = 1.07;
-    let xgH = clamp(1.10 * Math.exp((H.att - A.def) / 16) * hAdv, 0.3, 4.0);
-    let xgA = clamp(1.02 * Math.exp((A.att - H.def) / 16), 0.25, 4.0);
+    let xgH = clamp(1.05 * Math.exp((H.att - A.def) / 13) * hAdv, 0.3, 4.2);
+    let xgA = clamp(0.97 * Math.exp((A.att - H.def) / 13), 0.25, 4.2);
     const possH = clamp(50 + (H.mid - A.mid) * 0.85, 30, 70);
 
     const ratings = {}, cards = {}, goalsFor = {}, assists = {};
@@ -1542,7 +1547,8 @@ window.FM_DATA = {"clubs":[{"id":"real-madrid","en":"Real Madrid","ar":"ريال
     mn.textContent = liveState.minute + "'";
     bar.style.width = (liveState.minute / 90 * 100) + '%';
     const evs = match.res.events.filter(e => e.min <= liveState.minute && e.type !== 'end');
-    feed.innerHTML = evs.slice().reverse().map(e => liveEventHtml(e, match)).join('') || '<div class="feed-empty">المباراة بتبدأ...</div>';
+    feed.innerHTML = evs.map((e, i) => liveEventHtml(e, match, i === evs.length - 1)).join('') || '<div class="feed-empty">المباراة بتبدأ...</div>';
+    feed.scrollTop = feed.scrollHeight;
     const newGoal = evs.length && evs[evs.length - 1].type === 'goal' && evs[evs.length - 1].min === liveState.minute;
     if (newGoal) { const g = $('#goalflash'); g.classList.remove('go'); void g.offsetWidth; g.classList.add('go'); }
     const btn = $('#playBtn'); if (btn) btn.textContent = liveState.done ? 'النتيجة النهائية' : liveState.playing ? 'إيقاف مؤقت' : 'استمرار';
@@ -1558,12 +1564,12 @@ window.FM_DATA = {"clubs":[{"id":"real-madrid","en":"Real Madrid","ar":"ريال
     sub: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9h10l-3-3M17 15H7l3 3"/></svg>'
   };
 
-  function liveEventHtml(e, match) {
+  function liveEventHtml(e, match, isNew) {
     const side = e.side === 'h' ? match.home : match.away;
     const c = club(side.clubId);
     const icon = EV_IC[e.type] || '';
     if (e.type === 'half') return `<div class="ev half"><span>نهاية الشوط الأول · ${e.score[0]}-${e.score[1]}</span></div>`;
-    return `<div class="ev ${e.type}">
+    return `<div class="ev ${e.type} ${isNew ? 'new' : ''}">
       <div class="ev-min">${e.min}'</div>
       <div class="ev-ic">${icon}</div>
       <div class="ev-body"><b>${esc(c.ar)}</b> ${esc(e.text || '')}</div>
@@ -1906,4 +1912,4 @@ window.FM_DATA = {"clubs":[{"id":"real-madrid","en":"Real Madrid","ar":"ريال
 
 </script>
 </body>
-</html>
+  </html>
