@@ -568,6 +568,10 @@ window.FM_DATA = {"clubs":[{"id":"real-madrid","en":"Real Madrid","ar":"ريال
       confidence: 66, cohesion: 45, windowOpen: false, offers: [],
       history: [], news: [], seasonLog: [], screen: 'hub', lastResult: null, trophies: 0
     };
+    const startSetup = aiSetup(st, clubId);
+    st.formation = startSetup.formation;
+    st.tactics = { style: startSetup.style, press: startSetup.press };
+    st.cohesion = 55;
     st.lineup = autoLineup(st, clubId, st.formation);
     st.bench = benchOf(st, clubId, st.lineup);
     st.news = [{ t: 'أهلاً بك في ' + CLUBS[clubId].ar, b: 'الإدارة اختارتك لقيادة الفريق هذا الموسم. الهدف: ' + CLUBS[clubId].exp + '.', k: 'info' }];
@@ -945,7 +949,8 @@ window.FM_DATA = {"clubs":[{"id":"real-madrid","en":"Real Madrid","ar":"ريال
     // استشفاء عام بين المباريات (فريقك + باقي الأندية)
     state.players.forEach(p => {
       if (p.clubId === state.clubId) {
-        if (!p.injury) p.fit = clamp(p.fit + 2, 20, 100);
+        if (p.injury > 0) p.injury = Math.max(0, p.injury - 1);
+        if (!p.injury) p.fit = clamp(p.fit + 9, 55, 100);
       } else {
         if (p.injury > 0) p.injury = Math.max(0, p.injury - 1);
         p.fit = clamp(p.fit + 9, 55, 100);
