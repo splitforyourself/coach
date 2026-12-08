@@ -497,7 +497,7 @@ window.FM_DATA = {"clubs":[{"id":"real-madrid","en":"Real Madrid","ar":"ريال
   const W_ATT = 0.38, W_MID = 0.27, W_DEF = 0.35;
   function strength(u) { return W_ATT * u.att + W_MID * u.mid + W_DEF * u.def; }
   // معاملات المحرك: الفارق في التقييم يتحول لفرق أهداف
-  const XG_BASE = 1.15, XG_K = 8.5, HOME_RATING = 1.8;
+  const XG_BASE = 1.15, XG_K = 9.8, HOME_RATING = 1.7;
 
   /* ---- اختيار التشكيل تلقائياً ---- */
   function autoLineup(state, clubId, formationKey) {
